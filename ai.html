@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Section — galactic-trading-app</title>
+    <meta name="description" content="Advanced AI insights and model management for galactic trading strategies.">
+    <meta property="og:title" content="AI Section — galactic-trading-app">
+    <link rel="stylesheet" href="shared.css">
+    <!-- Google Fonts for Manrope (headline) and Inter (body/label) -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Custom Properties based on Stitch Tailwind config */
+        :root {
+            --color-tertiary-fixed: #dbe0ea;
+            --color-primary-fixed-dim: #00e2ee;
+            --color-outline-variant: #45484f;
+            --color-on-background: #ecedf6;
+            --color-tertiary-fixed-dim: #cdd2db;
+            --color-on-secondary-fixed-variant: #7500cc;
+            --color-error-dim: #d7383b;
+            --color-primary-dim: #00e2ee;
+            --color-secondary-container: #7701d0;
+            --color-secondary-fixed: #e4c6ff;
+            --color-on-surface-variant: #a9abb3;
+            --color-on-surface: #ecedf6;
+            --color-tertiary-container: #dbe0ea;
+            --color-on-secondary-fixed: #4e008a;
+            --color-error-container: #9f0519;
+            --color-on-tertiary: #545961;
+            --color-on-primary-container: #00555a;
+            --color-inverse-surface: #f9f9ff;
+            --color-secondary-fixed-dim: #dab4ff;
+            --color-inverse-primary: #006a70;
+            --color-tertiary-dim: #cdd2db;
+            --color-surface-container-high: #1c2028;
+            --color-surface-container-low: #10131a;
+            --color-on-error-container: #ffa8a3;
+            --color-surface-variant: #22262f;
+            --color-error: #ff716c;
+            --color-on-tertiary-fixed: #393e46;
+            --color-background: #0b0e14;
+            --color-surface-container-lowest: #000000;
+            --color-on-secondary-container: #f0dcff;
+            --color-on-primary-fixed: #004145;
+            --color-primary-container: #00f1fe;
+            --color-surface-container-highest: #22262f;
+            --color-outline: #73757d;
+            --color-surface: #0b0e14;
+            --color-on-secondary: #32005c;
+            --color-on-primary-fixed-variant: #006065;
+            --color-surface-dim: #0b0e14;
+            --color-on-primary: #005f64;
+            --color-secondary-dim: #9c42f4;
+            --color-on-tertiary-container: #4b5058;
+            --color-on-error: #490006;
+            --color-secondary: #bf81ff;
+            --color-primary-fixed: #00f1fe;
+            --color-inverse-on-surface: #52555c;
+            --color-primary: #99f7ff;
+            --color-surface-tint: #99f7ff;
+            --color-surface-container: #161a21;
+            --color-surface-bright: #282c36;
+            --color-on-tertiary-fixed-variant: #555a62;
+            --color-tertiary: #eaeef8;
+
+            /* Transparent versions for glassmorphism effect */
+            --color-surface-container-high-transparent: rgba(28, 32, 40, 0.4); /* #1c2028 */
+            --color-surface-container-low-transparent: rgba(16, 19, 26, 0.6); /* #10131a */
+            --color-surface-container-transparent: rgba(22, 26, 33, 0.4); /* #161a21 */
+            --color-outline-variant-transparent: rgba(69, 72, 79, 0.2); /* #45484f */
+            --color-primary-transparent-10: rgba(153, 247, 255, 0.1); /* #99f7ff */
+            --color-error-transparent-10: rgba(255, 113, 108, 0.1); /* #ff716c */
+            --color-surface-container-highest-transparent: rgba(34, 38, 47, 0.6); /* #22262f */
+        }
+
+        /* Typography */
+        body {
+            font-family: 'Inter', sans-serif; /* Default body font */
+            background-color: var(--color-background);
+            color: var(--color-on-surface);
+            min-height: max(884px, 100dvh); /* From Stitch */
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Manrope', sans-serif; /* Headline font */
+            color: var(--color-on-surface);
+        }
+        .font-headline { font-family: 'Manrope', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        .font-label { font-family: 'Inter', sans-serif; }
+
+        /* Material Symbols Outlined */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Stitch-specific styles */
+        .chart-glow {
+            filter: drop-shadow(0 0 8px rgba(153, 247, 255, 0.4)); /* Using primary color */
+        }
+        .atmospheric-blur {
+            backdrop-filter: blur(12px);
+        }
+
+        /* Utility classes for colors and backgrounds, using transparent variables */
+        .bg-surface-container-high { background-color: var(--color-surface-container-high-transparent); }
+        .bg-surface-container-low { background-color: var(--color-surface-container-low-transparent); }
+        .bg-surface-container { background-color: var(--color-surface-container-transparent); }
+        .bg-surface-container-highest { background-color: var(--color-surface-container-highest-transparent); }
+        .border-outline-variant\/15 { border-color: var(--color-outline-variant-transparent); }
+        .bg-primary\/10 { background-color: var(--color-primary-transparent-10); }
+        .bg-error\/10 { background-color: var(--color-error-transparent-10); }
+
+        .text-primary { color: var(--color-primary); }
+        .text-on-surface { color: var(--color-on-surface); }
+        .text-on-surface-variant { color: var(--color-on-surface-variant); }
+        .text-error { color: var(--color-error); }
+        .text-primary-fixed { color: var(--color-primary-fixed); } /* For specific elements like circles */
+
+        /* Animations */
+        @keyframes fadeInSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInSlideUp {
+            animation: fadeInSlideUp 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
+    <div id="scroll-progress"></div>
+    <nav id="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" data-page="index">
+                <span class="logo-text">galactic-trading-app</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" data-page="index">Dashboard</a>
+                <a href="backtesting.html" data-page="backtesting">Backtesting Analysis</a>
+                <a href="journal.html" data-page="journal">Trading Journal</a>
+                <a href="ai.html" data-page="ai" class="active">AI Section</a>
+                <a href="settings.html" data-page="settings">Settings</a>
+            </div>
+            <button class="nav-hamburger" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <main class="pt-20 pb-28 px-4 max-w-md mx-auto relative z-10">
+        <!-- AI Model Overview Section -->
+        <section id="ai-model-overview" class="mb-6 pl-2 animate-fadeInSlideUp" style="animation-delay: 0s;">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-primary chart-glow"></span>
+                <span class="text-xs font-label uppercase tracking-widest text-on-surface-variant">Model Active</span>
+            </div>
+            <h2 class="font-headline text-2xl font-extrabold text-on-surface tracking-tight">Nebula Predictor v3.1</h2>
+            <p class="text-sm text-on-surface-variant font-body mt-1 italic">Last Trained: July 15, 2024</p>
+        </section>
+
+        <!-- AI Performance Summary Cards -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="col-span-2 bg-surface-container-high rounded-xl p-6 relative overflow-hidden group atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.1s;">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <span class="material-symbols-outlined text-6xl text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                </div>
+                <p class="text-sm font-label text-on-surface-variant mb-1">Prediction Accuracy</p>
+                <div class="flex items-end gap-2">
+                    <h3 class="text-3xl font-headline font-extrabold text-primary">91.7%</h3>
+                    <span class="text-sm font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full mb-1">+2.1% (30D)</span>
+                </div>
+            </div>
+            <div class="bg-surface-container rounded-xl p-4 transition-colors hover:bg-surface-bright atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.2s;">
+                <p class="text-xs font-label text-on-surface-variant mb-1">Alpha Generated</p>
+                <h4 class="text-xl font-headline font-bold text-on-surface">+1.8%</h4>
+                <div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-3 overflow-hidden">
+                    <div class="bg-primary h-full chart-glow" style="width: 85%"></div>
+                </div>
+            </div>
+            <div class="bg-surface-container rounded-xl p-4 transition-colors hover:bg-surface-bright atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.3s;">
+                <p class="text-xs font-label text-on-surface-variant mb-1">Risk Score</p>
+                <h4 class="text-xl font-headline font-bold text-error">4.2/10</h4>
+                <div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-3 overflow-hidden">
+                    <div class="bg-error h-full" style="width: 42%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Confidence Chart Section -->
+        <section id="prediction-confidence-chart" class="bg-surface-container-low rounded-xl p-5 mb-6 border border-outline-variant/15 atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.4s;">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-sm font-label font-bold text-on-surface uppercase tracking-wider">Prediction Confidence</h3>
+                <div class="flex gap-2">
+                    <span class="text-[10px] font-bold text-on-surface-variant px-2 py-1 bg-surface-container-highest rounded">1W</span>
+                    <span class="text-[10px] font-bold text-primary px-2 py-1 bg-primary/10 rounded">1M</span>
+                    <span class="text-[10px] font-bold text-on-surface-variant px-2 py-1 bg-surface-container-highest rounded">3M</span>
+                </div>
+            </div>
+            <div class="h-48 w-full relative flex items-end justify-between gap-1">
+                <!-- Mock SVG Chart Path -->
+                <svg class="absolute inset-0 w-full h-full preserve-3d" viewBox="0 0 400 150">
+                    <defs>
+                        <linearGradient id="chartGradientAI" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="var(--color-primary)" stop-opacity="0.3"></stop>
+                            <stop offset="100%" stop-color="var(--color-primary)" stop-opacity="0"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path class="chart-glow" d="M0,100 Q50,90 80,110 T150,95 T220,120 T300,105 T400,130" fill="none" stroke="var(--color-primary)" stroke-width="3"></path>
+                    <path d="M0,100 Q50,90 80,110 T150,95 T220,120 T300,105 T400,130 V150 H0 Z" fill="url(#chartGradientAI)"></path>
+                    <!-- Current Point Indicator -->
+                    <circle cx="400" cy="130" fill="var(--color-primary-fixed)" r="5"></circle>
+                    <circle cx="400" cy="130" fill="var(--color-primary-fixed)" fill-opacity="0.2" r="10"></circle>
+                </svg>
+                <!-- Grid Lines -->
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                    <div class="border-b border-outline-variant/10 w-full h-0"></div>
+                    <div class="border-b border-outline-variant/10 w-full h-0"></div>
+                    <div class="border-b border-outline-variant/10 w-full h-0"></div>
+                    <div class="border-b border-outline-variant/10 w-full h-0"></div>
+                </div>
+            </div>
+            <div class="flex justify-between mt-4 text-[10px] font-medium text-on-surface-variant uppercase tracking-tighter">
+                <span>Jul 1</span>
+                <span>Jul 8</span>
+                <span>Jul 15</span>
+                <span>Jul 22</span>
+                <span>Jul 29</span>
+                <span>Aug 5</span>
+            </div>
+        </section>
+
+        <!-- Key AI Metrics Grid -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="bg-surface-container rounded-xl p-4 flex flex-col items-center text-center atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.5s;">
+                <p class="text-xs font-label text-on-surface-variant mb-1">F1 Score</p>
+                <p class="text-2xl font-headline font-extrabold text-on-surface">0.88</p>
+                <span class="text-[10px] text-primary mt-1 font-bold">High Precision/Recall</span>
+            </div>
+            <div class="bg-surface-container rounded-xl p-4 flex flex-col items-center text-center atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.6s;">
+                <p class="text-xs font-label text-on-surface-variant mb-1">Model Drift</p>
+                <p class="text-2xl font-headline font-extrabold text-on-surface">0.03</p>
+                <span class="text-[10px] text-primary mt-1 font-bold">Stable Performance</span>
+            </div>
+            <div class="bg-surface-container rounded-xl p-4 flex flex-col items-center text-center atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.7s;">
+                <p class="text-xs font-label text-on-surface-variant mb-1">Feature Importance</p>
+                <p class="text-2xl font-headline font-extrabold text-on-surface">High</p>
+                <span class="text-[10px] text-on-surface-variant mt-1 font-bold">Volatility, Volume</span>
+            </div>
+            <div class="bg-surface-container rounded-xl p-4 flex flex-col items-center text-center atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.8s;">
+                <p class="text-xs font-label text-on-surface-variant mb-1">Training Cycles</p>
+                <p class="text-2xl font-headline font-extrabold text-on-surface">240</p>
+                <span class="text-[10px] text-on-surface-variant mt-1 font-bold">Automated Retrain</span>
+            </div>
+        </div>
+
+        <!-- Recent AI Insights Section -->
+        <section id="recent-insights" class="bg-surface-container-low rounded-xl p-5 mb-6 border border-outline-variant/15 atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 0.9s;">
+            <h3 class="text-sm font-label font-bold text-on-surface uppercase tracking-wider mb-4">Recent AI Insights</h3>
+            <div class="space-y-4">
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-xl mt-0.5">lightbulb</span>
+                    <div>
+                        <p class="text-sm font-medium text-on-surface">Anomaly Detected: Unusual Volume Spike in GALAXY-X</p>
+                        <p class="text-xs text-on-surface-variant mt-1">AI suggests potential short-term volatility. Consider adjusting stop-loss levels.</p>
+                        <span class="text-[10px] text-on-surface-variant mt-1 block">2 hours ago</span>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-xl mt-0.5">trending_up</span>
+                    <div>
+                        <p class="text-sm font-medium text-on-surface">Trend Confirmation: Strong Buy Signal for ASTRO-Y</p>
+                        <p class="text-xs text-on-surface-variant mt-1">Model confidence in upward trajectory increased. Entry point validated.</p>
+                        <span class="text-[10px] text-on-surface-variant mt-1 block">Yesterday</span>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-error text-xl mt-0.5">warning</span>
+                    <div>
+                        <p class="text-sm font-medium text-on-surface">Risk Alert: Increased Correlation in COSMOS-Z Portfolio</p>
+                        <p class="text-xs text-on-surface-variant mt-1">Diversification may be compromised. Review asset allocation.</p>
+                        <span class="text-[10px] text-on-surface-variant mt-1 block">3 days ago</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Model Configuration & Status Section -->
+        <section id="model-status" class="bg-surface-container-low rounded-xl p-5 border border-outline-variant/15 atmospheric-blur animate-fadeInSlideUp" style="animation-delay: 1s;">
+            <h3 class="text-sm font-label font-bold text-on-surface uppercase tracking-wider mb-4">Model Configuration</h3>
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-on-surface-variant">Algorithm:</span>
+                    <span class="font-medium text-on-surface">Deep Reinforcement Learning</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-on-surface-variant">Data Sources:</span>
+                    <span class="font-medium text-on-surface">Market Data, News Feeds, Social Sentiment</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-on-surface-variant">Training Frequency:</span>
+                    <span class="font-medium text-on-surface">Daily (Automated)</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-on-surface-variant">Status:</span>
+                    <span class="font-medium text-primary flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-primary chart-glow"></span>
+                        Operational
+                    </span>
+                </div>
+                <button class="w-full mt-4 py-2 rounded-lg bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors">
+                    View Full Configuration
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container grid grid-cols-1 md:grid-cols-3 gap-8 py-12">
+            <div class="col-span-1">
+                <a href="index.html" class="nav-logo mb-4 block">
+                    <span class="logo-text text-2xl font-headline font-extrabold text-on-surface">galactic-trading-app</span>
+                </a>
+                <p class="text-sm text-on-surface-variant">Navigate the cosmos of markets with intelligent precision.</p>
+            </div>
+            <div class="col-span-1">
+                <h4 class="text-lg font-headline font-bold text-on-surface mb-4">Quick Links</h4>
+                <ul class="space-y-2">
+                    <li><a href="index.html" class="text-on-surface-variant hover:text-primary transition-colors">Dashboard</a></li>
+                    <li><a href="backtesting.html" class="text-on-surface-variant hover:text-primary transition-colors">Backtesting Analysis</a></li>
+                    <li><a href="journal.html" class="text-on-surface-variant hover:text-primary transition-colors">Trading Journal</a></li>
+                    <li><a href="ai.html" class="text-on-surface-variant hover:text-primary transition-colors">AI Section</a></li>
+                    <li><a href="settings.html" class="text-on-surface-variant hover:text-primary transition-colors">Settings</a></li>
+                </ul>
+            </div>
+            <div class="col-span-1">
+                <h4 class="text-lg font-headline font-bold text-on-surface mb-4">Connect</h4>
+                <div class="flex space-x-4">
+                    <a href="#" aria-label="Twitter" class="text-on-surface-variant hover:text-primary transition-colors">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.37-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.4 7.61 3.56 5.1c-.37.63-.58 1.37-.58 2.18 0 1.49.75 2.81 1.91 3.56-.7-.02-1.37-.21-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.22-.36.1-.74.15-1.13.15-.28 0-.55-.03-.81-.08.55 1.71 2.13 2.95 4.01 2.98-1.47 1.15-3.33 1.84-5.36 1.84-.35 0-.7-.02-1.05-.06C3.17 20.31 5.33 21 7.5 21c9 0 13.94-7.46 13.94-13.94 0-.22-.01-.43-.01-.64.96-.69 1.79-1.56 2.45-2.55z"/></svg>
+                    </a>
+                    <a href="#" aria-label="LinkedIn" class="text-on-surface-variant hover:text-primary transition-colors">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.564c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.662H9.591V9.276h3.413v1.561h.045c.474-.856 1.637-1.754 3.37-1.754 3.605 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.933a2.48 2.48 0 01-2.48-2.48c0-1.373 1.107-2.48 2.48-2.48s2.48 1.107 2.48 2.48c0 1.373-1.107 2.48-2.48 2.48zm-.042 12.519H2.885V9.276h2.41z"/></svg>
+                    </a>
+                    <a href="#" aria-label="GitHub" class="text-on-surface-variant hover:text-primary transition-colors">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.835 2.809 1.305 3.492.997.107-.775.418-1.305.762-1.604-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.381 1.236-3.221-.124-.3-1.065-3.036.235-3.174 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.046.138 3.003.404 2.293-1.552 3.301-1.23 3.301-1.23 1.3 1.138.364 2.874.235 3.174.772.84 1.236 1.911 1.236 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 22.18 24 17.636 24 12 24 5.373 18.627 0 12 0z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-sm text-on-surface-variant py-6 border-t border-outline-variant/15">
+            &copy; 2024 galactic-trading-app. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="shared.js"></script>
+    <script src="animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — StellarTrade Nexus</title>
+    <meta name="description" content="Manage your StellarTrade Nexus profile, trading preferences, security, alerts, and theme settings.">
+    <meta property="og:title" content="Settings — StellarTrade Nexus">
+    <link rel="stylesheet" href="shared.css">
+    <!-- Google Fonts for Manrope (Display) and Inter (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="scroll-progress"></div>
+    <nav id="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" data-page="index">
+                <span class="logo-text">StellarTrade Nexus</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" data-page="index">Dashboard</a>
+                <a href="backtesting.html" data-page="backtesting">Backtesting Analysis</a>
+                <a href="journal.html" data-page="journal">Trading Journal</a>
+                <a href="ai.html" data-page="ai">AI Section</a>
+                <a href="settings.html" data-page="settings" class="active">Settings</a>
+            </div>
+            <button class="nav-hamburger" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- PAGE CONTENT HERE -->
+    <div class="page-wrapper">
+        <div class="container flex-lg-col-reverse flex-xl-row gap-8 py-8">
+            <!-- Side Navigation -->
+            <aside class="sidebar" data-aos="fade-right" data-aos-delay="100">
+                <nav class="sticky-nav">
+                    <div class="sidebar-profile-card">
+                        <div class="avatar-lg bg-gradient-primary-secondary">
+                            <span class="font-display font-bold text-on-primary text-xl">AT</span>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-on-surface">AstroTrader_01</div>
+                            <div class="text-xs text-on-surface-variant flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 -960 960 960" width="16" fill="var(--color-primary)"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-124 0-234-60.5T230-230q-96-96-156.5-206T120-480q0-124 60.5-234T230-730q96-96 206-156.5T480-840q124 0 234 60.5T730-730q96 96 156.5 206T840-480q0 124-60.5 234T730-230q-96 96-206-156.5T480-120Z"/></svg> Verified
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="sidebar-nav-list">
+                        <li>
+                            <a href="#" class="sidebar-nav-item active">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62t47.5-46q36-28 69-40.5t71-12.5q-13 34-19 72t-6 76q0 80 47 136t113 56q66 0 113-56t47-136q-1-38-7-76t-19-72q38 0 71 12.5t69 40.5q30 18 47.5 46t17.5 62v112q0 33-23.5 56.5T800-80H160q-33 0-56.5-23.5T80-160Zm320-320Zm0 240q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-480q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/></svg>
+                                <span class="font-display font-medium">Profile</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="sidebar-nav-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M200-200h80v-280h-80v280Zm160 0h80v-480h-80v480Zm160 0h80v-320h-80v320Zm160 0h80v-680h-80v680ZM80-80v-800q0-33 23.5-56.5T160-960h640q33 0 56.5 23.5T880-880v800H80Zm80-80h640v-720H160v720Zm0 0v-720 720Z"/></svg>
+                                <span class="font-display font-medium">Trading</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="sidebar-nav-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-155t86-127.5Q252-817 325-848.5T480-880q83 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-80q53 0 99-17t85-49.5q-12-11-20-24t-16-28q-1-1-1-1.5t-.5-1.5q-10-18-15.5-38t-5.5-40q0-50 25-86t75-36q50 0 75 36t25 86q0 20-5.5 40t-15.5 38q-1 1-1 1.5t-.5 1.5q-8 13-16 24t-20 28q36-34 49.5-85t17-99q0-66-33-113t-87-67q-54-20-110-20t-110 20q-54 20-87 67t-33 113q0 66 33 113t87 67q54 20 110 20t110-20q54-20 87-67t33-113q0-46-17-85t-49.5-67q-34-36-85-49.5t-99-17q-66 0-113 33t-67 87q-20 54-20 110t20 110q33 54 87 67t113 33Zm0-160q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-120q-17 0-28.5-11.5T440-480q0-17 11.5-28.5T480-520q17 0 28.5 11.5T520-480q0 17-11.5 28.5T480-440Z"/></svg>
+                                <span class="font-display font-medium">Security</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="sidebar-nav-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M160-160v-640h640v640H160Zm0 80h640q33 0 56.5-23.5T880-160v-640q0-33-23.5-56.5T800-880H160q-33 0-56.5 23.5T80-800v640q0 33 23.5 56.5T160-80Zm320-120q-33 0-56.5-23.5T400-280q0-33 23.5-56.5T480-360q33 0 56.5 23.5T560-280q0 33-23.5 56.5T480-200Zm-280-440h560v-80H200v80Zm0 160h560v-80H200v80Zm0 160h120v-80H200v80Z"/></svg>
+                                <span class="font-display font-medium">Alerts</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="sidebar-nav-item">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm-40-240h80v-240h-80v240Zm40 160q-17 0-28.5-11.5T440-360q0-17 11.5-28.5T480-400q17 0 28.5 11.5T520-360q0 17-11.5 28.5T480-320Z"/></svg>
+                                <span class="font-display font-medium">Theme</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content-area space-y-8 pb-24">
+                <h1 class="section-title font-display text-on-surface text-4xl font-bold mb-6" data-aos="fade-up">User Settings</h1>
+
+                <!-- Section 1: Profile Overview -->
+                <section id="profile-overview" class="grid-cols-1 md:grid-cols-3 grid gap-6">
+                    <div class="card md:col-span-2 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden group" data-aos="fade-up" data-aos-delay="200">
+                        <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="relative">
+                            <div class="w-32 h-32 rounded-full border-2 border-primary p-1">
+                                <img alt="Profile image of AstroTrader_01" class="w-full h-full object-cover rounded-full" src="https://api.dicebear.com/7.x/personas/svg?seed=AstroTrader"/>
+                            </div>
+                            <div class="profile-badge">Pro Trader</div>
+                        </div>
+                        <div class="text-center md:text-left relative z-10">
+                            <h2 class="font-display text-2xl font-bold text-on-surface mb-2">AstroTrader_01</h2>
+                            <p class="text-on-surface-variant mb-1">astro.trader@stellar.nexus</p>
+                            <p class="text-sm text-primary flex items-center justify-center md:justify-start gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 -960 960 960" width="16" fill="var(--color-primary)"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-124 0-234-60.5T230-230q-96-96-156.5-206T120-480q0-124 60.5-234T230-730q96-96 206-156.5T480-840q124 0 234 60.5T730-730q96 96 156.5 206T840-480q0 124-60.5 234T730-230q-96 96-206-156.5T480-120Z"/></svg>
+                                Account Verified
+                            </p>
+                            <button class="btn-secondary mt-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor"><path d="M160-200v-80h400v80H160Zm0-160v-80h640v80H160Zm0-160v-80h640v80H160Z"/></svg>
+                                Manage Profile
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card flex flex-col justify-between p-6" data-aos="fade-up" data-aos-delay="300">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-on-surface mb-4">Account Status</h3>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-155t86-127.5Q252-817 325-848.5T480-880q83 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-80q53 0 99-17t85-49.5q-12-11-20-24t-16-28q-1-1-1-1.5t-.5-1.5q-10-18-15.5-38t-5.5-40q0-50 25-86t75-36q50 0 75 36t25 86q0 20-5.5 40t-15.5 38q-1 1-1 1.5t-.5 1.5q-8 13-16 24t-20 28q36-34 49.5-85t17-99q0-66-33-113t-87-67q-54-20-110-20t-110 20q-54 20-87 67t-33 113q0 66 33 113t87 67q54 20 110 20t110-20q54-20 87-67t33-113q0-46-17-85t-49.5-67q-34-36-85-49.5t-99-17q-66 0-113 33t-67 87q-20 54-20 110t20 110q33 54 87 67t113 33Zm0-160q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-120q-17 0-28.5-11.5T440-480q0-17 11.5-28.5T480-520q17 0 28.5 11.5T520-480q0 17-11.5 28.5T480-440Z"/></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-on-surface">Active</p>
+                                    <p class="text-sm text-on-surface-variant">Last login: 2 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center text-secondary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62t47.5-46q36-28 69-40.5t71-12.5q-13 34-19 72t-6 76q0 80 47 136t113 56q66 0 113-56t47-136q-1-38-7-76t-19-72q38 0 71 12.5t69 40.5q30 18 47.5 46t17.5 62v112q0 33-23.5 56.5T800-80H160q-33 0-56.5-23.5T80-160Zm320-320Zm0 240q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-480q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/></svg>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-on-surface">Subscription Tier</p>
+                                    <p class="text-sm text-on-surface-variant">Galactic Pro (Renews 2025-03-15)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-primary w-full mt-6">Upgrade Plan</button>
+                    </div>
+                </section>
+
+                <!-- Section 2: Notification Preferences -->
+                <section id="notification-preferences" class="card p-8" data-aos="fade-up" data-aos-delay="400">
+                    <h2 class="font-display text-2xl font-bold text-on-surface mb-6">Notification Preferences</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-on-surface">Price Alerts</p>
+                                <p class="text-sm text-on-surface-variant">Receive real-time notifications for market movements.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-on-surface">Trade Confirmations</p>
+                                <p class="text-sm text-on-surface-variant">Get instant confirmations for all your executed trades.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-on-surface">AI Insights & Recommendations</p>
+                                <p class="text-sm text-on-surface-variant">Stay informed with AI-generated market analysis.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-on-surface">Platform Announcements</p>
+                                <p class="text-sm text-on-surface-variant">Updates on new features, maintenance, and important news.</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Theme & Appearance -->
+                <section id="theme-appearance" class="card p-8" data-aos="fade-up" data-aos-delay="500">
+                    <h2 class="font-display text-2xl font-bold text-on-surface mb-6">Theme & Appearance</h2>
+                    <div class="space-y-6">
+                        <div>
+                            <p class="font-medium text-on-surface mb-2">Color Scheme</p>
+                            <div class="flex gap-4">
+                                <label class="radio-card">
+                                    <input type="radio" name="color-scheme" value="dark" checked>
+                                    <div class="radio-card-content">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-gray-900 to-gray-700 border border-primary/20"></div>
+                                        <span>Dark</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="color-scheme" value="light">
+                                    <div class="radio-card-content">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-gray-100 to-gray-300 border border-primary/20"></div>
+                                        <span>Light</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="color-scheme" value="system">
+                                    <div class="radio-card-content">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 border border-primary/20"></div>
+                                        <span>System</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="font-medium text-on-surface mb-2">Accent Color</p>
+                            <div class="flex gap-4">
+                                <label class="radio-card">
+                                    <input type="radio" name="accent-color" value="cyan" checked>
+                                    <div class="radio-card-content">
+                                        <div class="w-6 h-6 rounded-full bg-primary shadow-primary-glow"></div>
+                                        <span>Cyan</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="accent-color" value="purple">
+                                    <div class="radio-card-content">
+                                        <div class="w-6 h-6 rounded-full bg-secondary shadow-secondary-glow"></div>
+                                        <span>Purple</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="accent-color" value="green">
+                                    <div class="radio-card-content">
+                                        <div class="w-6 h-6 rounded-full bg-green-500 shadow-green-glow"></div>
+                                        <span>Green</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="font-medium text-on-surface mb-2">Font Size</p>
+                            <div class="flex items-center gap-4">
+                                <span class="text-sm text-on-surface-variant">Small</span>
+                                <input type="range" min="1" max="3" value="2" class="custom-slider flex-grow">
+                                <span class="text-lg text-on-surface-variant">Large</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 4: Data & Privacy -->
+                <section id="data-privacy" class="card p-8" data-aos="fade-up" data-aos-delay="600">
+                    <h2 class="font-display text-2xl font-bold text-on-surface mb-6">Data & Privacy</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-on-surface">Export My Data</p>
+                                <p class="text-sm text-on-surface-variant">Download a copy of your trading history and account data.</p>
+                            </div>
+                            <button class="btn-secondary">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor"><path d="M480-320 280-520l56-56 104 104v-328h80v328l104-104 56 56-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/></svg>
+                                Export Data
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-on-surface text-error">Delete Account</p>
+                                <p class="text-sm text-on-surface-variant">Permanently delete your account and all associated data. This action cannot be undone.</p>
+                            </div>
+                            <button class="btn-error">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 5: API Keys -->
+                <section id="api-keys" class="card p-8" data-aos="fade-up" data-aos-delay="700">
+                    <h2 class="font-display text-2xl font-bold text-on-surface mb-6">API Keys</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between bg-surface-container-low p-4 rounded-lg border border-outline-variant/20">
+                            <div>
+                                <p class="font-medium text-on-surface">API Key: <span class="text-primary">**** **** **** 1234</span></p>
+                                <p class="text-sm text-on-surface-variant">Created: 2024-01-10 | Last Used: 2024-03-01</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="btn-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor"><path d="M200-200h560v-560H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-200h400L570-480 450-360l-90-90-80 80v-40Zm0-280h560v-280H280v280Z"/></svg>
+                                    <span class="sr-only">View</span>
+                                </button>
+                                <button class="btn-icon text-error">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button class="btn-primary w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" width="20" fill="currentColor"><path d="M440-440H200v-80h240V200h80v240h240v80H520v240h-80V-440Z"/></svg>
+                            Generate New API Key
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <a href="index.html" class="footer-logo">StellarTrade Nexus</a>
+                <p class="text-muted mt-2">Navigating the cosmos of finance.</p>
+            </div>
+            <div class="footer-col">
+                <h3 class="font-display text-on-surface mb-4">Quick Links</h3>
+                <ul>
+                    <li><a href="index.html" class="text-muted hover-primary">Dashboard</a></li>
+                    <li><a href="backtesting.html" class="text-muted hover-primary">Backtesting Analysis</a></li>
+                    <li><a href="journal.html" class="text-muted hover-primary">Trading Journal</a></li>
+                    <li><a href="ai.html" class="text-muted hover-primary">AI Section</a></li>
+                    <li><a href="settings.html" class="text-muted hover-primary">Settings</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="font-display text-on-surface mb-4">Connect</h3>
+                <div class="social-icons">
+                    <a href="#" aria-label="Twitter">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.37-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.7 8.1 5.82 6.6 3.88 4.32c-.36.62-.56 1.35-.56 2.13 0 1.49.75 2.81 1.88 3.59-.69-.02-1.34-.21-1.91-.53v.03c0 2.08 1.48 3.82 3.44 4.21-.36.1-.74.15-1.13.15-.28 0-.55-.03-.81-.08.55 1.71 2.13 2.95 4.01 2.98-1.48 1.16-3.35 1.85-5.38 1.85-.35 0-.7-.02-1.04-.06C2.9 20.35 5.06 21 7.3 21c8.75 0 13.54-7.25 13.54-13.54 0-.2-.01-.4-.02-.6.93-.67 1.74-1.5 2.37-2.5z"/></svg>
+                    </a>
+                    <a href="#" aria-label="LinkedIn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.564c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.662H9.579V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.072 0-1.146.92-2.072 2.063-2.072s2.063.926 2.063 2.072c0 1.146-.92 2.072-2.063 2.072zm1.787 13.019H3.55V9h3.574v11.452zM22.227 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.456c.98 0 1.772-.773 1.772-1.729V1.729C24 .774 23.208 0 22.227 0z"/></svg>
+                    </a>
+                    <a href="#" aria-label="GitHub">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.835 2.809 1.305 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.118-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.046.138 3.003.404 2.293-1.552 3.301-1.23 3.301-1.23.653 1.653.242 2.873.118 3.176.767.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.82 24 17.322 24 12 24 5.373 18.627 0 12 0z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container text-muted text-sm text-center">
+                &copy; 2024 StellarTrade Nexus. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="shared.js"></script>
+    <script src="animations.js"></script>
+    <!-- Page-specific JS for slider value display or toggle states if needed -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Example: Update font size display based on slider
+            const fontSizeSlider = document.querySelector('.custom-slider');
+            if (fontSizeSlider) {
+                fontSizeSlider.addEventListener('input', (event) => {
+                    const value = event.target.value;
+                    // In a real app, this would update a CSS variable or class on the body
+                    // For now, just a console log or visual feedback
+                    console.log('Font size setting:', value);
+                    // Example: update adjacent text for visual feedback
+                    const smallText = event.target.previousElementSibling;
+                    const largeText = event.target.nextElementSibling;
+                    if (value == 1) {
+                        smallText.style.color = 'var(--color-primary)';
+                        largeText.style.color = 'var(--color-on-surface-variant)';
+                    } else if (value == 3) {
+                        smallText.style.color = 'var(--color-on-surface-variant)';
+                        largeText.style.color = 'var(--color-primary)';
+                    } else {
+                        smallText.style.color = 'var(--color-on-surface-variant)';
+                        largeText.style.color = 'var(--color-on-surface-variant)';
+                    }
+                });
+            }
+
+            // Example: Handle radio card selection for accent color
+            document.querySelectorAll('input[name="accent-color"]').forEach(radio => {
+                radio.addEventListener('change', (event) => {
+                    console.log('Accent color selected:', event.target.value);
+                    // In a real app, this would update a CSS variable on the body/root
+                    // document.documentElement.style.setProperty('--color-accent', '...');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Journal — Galactic Horizon</title>
+    <meta name="description" content="Comprehensive trading journal for Galactic Horizon, track and analyze your trades with advanced insights.">
+    <meta property="og:title" content="Trading Journal — Galactic Horizon">
+    <link rel="stylesheet" href="shared.css">
+    <!-- Google Fonts for Manrope (headline) and Inter (body) - matching Stitch reference -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Material Symbols Outlined - matching Stitch reference -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        /* Page-specific styles to match Stitch aesthetic */
+        :root {
+            /* Stitch-derived colors - these would typically be in shared.css */
+            --color-primary: #99f7ff;
+            --color-secondary: #bf81ff;
+            --color-on-surface: #ecedf6;
+            --color-on-surface-variant: #a9abb3;
+            --color-surface: #0b0e14;
+            --color-surface-container-low: #10131a;
+            --color-surface-container: #161a21;
+            --color-surface-container-high: #1c2028;
+            --color-surface-container-highest: #22262f;
+            --color-outline-variant: #45484f;
+            --color-error: #ff716c;
+            --color-on-error-container: #ffa8a3;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-surface);
+            color: var(--color-on-surface);
+        }
+
+        h1, h2, h3, .font-headline {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Replicating Stitch card and input styles */
+        .card-glass {
+            background: rgba(16, 19, 26, 0.6); /* surface-container-low with transparency */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(69, 72, 79, 0.15); /* outline-variant with transparency */
+            border-radius: 0.75rem; /* xl */
+        }
+
+        .input-underline-animated {
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(69, 72, 79, 0.15); /* outline-variant/15 */
+            color: var(--color-on-surface);
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700; /* bold */
+            font-size: 1.5rem; /* 2xl */
+            padding: 1rem 0; /* py-4 px-0 */
+            width: 100%;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-underline-animated::placeholder {
+            color: rgba(169, 171, 179, 0.3); /* on-surface-variant/30 */
+        }
+        .input-underline-animated:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 1px 0 0 var(--color-primary);
+        }
+        .input-underline-animated + .underline-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 1px;
+            width: 0;
+            background-color: var(--color-primary);
+            transition: width 0.5s ease-in-out;
+        }
+        .input-underline-animated:focus + .underline-indicator {
+            width: 100%;
+        }
+
+        .button-group-option {
+            background-color: var(--color-surface-container);
+            color: var(--color-on-surface-variant);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem; /* xs */
+            font-weight: 700; /* bold */
+            border-radius: 0.25rem; /* rounded */
+            transition: background-color 0.2s ease-in-out;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .button-group-option:hover {
+            background-color: var(--color-surface-container-high);
+        }
+        .button-group-option.selected {
+            background-color: rgba(153, 247, 255, 0.1); /* primary/10 */
+            color: var(--color-primary);
+            border-color: rgba(153, 247, 255, 0.3); /* primary/30 */
+        }
+
+        .stat-card {
+            background-color: var(--color-surface-container-low);
+            padding: 1.5rem;
+            border-radius: 0.75rem; /* xl */
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1; /* Ensure content is above canvas */
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border: 1px solid rgba(69, 72, 79, 0.1); /* outline-variant/10 */
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 241, 254, 0.08); /* primary-fixed shadow */
+        }
+        .stat-card .label {
+            font-size: 0.625rem; /* 10px */
+            color: var(--color-on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: 0.05em; /* tracking-widest */
+            font-weight: 500;
+        }
+        .stat-card .value {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800; /* extrabold */
+            font-size: 1.875rem; /* 3xl */
+            color: var(--color-on-surface);
+        }
+        .stat-card .change {
+            font-size: 0.75rem; /* xs */
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .stat-card .change.positive {
+            color: #00e2ee; /* primary-dim */
+        }
+        .stat-card .change.negative {
+            color: var(--color-error);
+        }
+
+        .table-container {
+            background-color: var(--color-surface-container-low);
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            border: 1px solid rgba(69, 72, 79, 0.1);
+        }
+        .trade-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        .trade-table th, .trade-table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(69, 72, 79, 0.08);
+        }
+        .trade-table th {
+            color: var(--color-on-surface-variant);
+            font-size: 0.625rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            background-color: var(--color-surface-container);
+        }
+        .trade-table td {
+            color: var(--color-on-surface);
+            font-weight: 500;
+        }
+        .trade-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .trade-table tbody tr:hover {
+            background-color: var(--color-surface-container);
+            cursor: pointer;
+        }
+        .trade-table .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-badge.profit {
+            background-color: rgba(0, 226, 238, 0.15); /* primary-dim/15 */
+            color: #00e2ee;
+        }
+        .status-badge.loss {
+            background-color: rgba(255, 113, 108, 0.15); /* error/15 */
+            color: var(--color-error);
+        }
+        .status-badge.neutral {
+            background-color: rgba(169, 171, 179, 0.15); /* on-surface-variant/15 */
+            color: var(--color-on-surface-variant);
+        }
+
+        .chart-placeholder {
+            background-color: var(--color-surface-container);
+            border-radius: 0.5rem;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-on-surface-variant);
+            font-size: 0.875rem;
+            border: 1px dashed rgba(69, 72, 79, 0.2);
+        }
+
+        .strategy-card {
+            background-color: var(--color-surface-container-low);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(69, 72, 79, 0.1);
+        }
+        .strategy-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 15px rgba(191, 129, 255, 0.1); /* secondary shadow */
+        }
+        .strategy-card.selected {
+            border: 2px solid rgba(191, 129, 255, 0.5); /* secondary/50 */
+            background-color: var(--color-surface-container-high);
+        }
+        .strategy-card .icon {
+            color: var(--color-secondary);
+            font-size: 1.25rem;
+        }
+        .strategy-card .title {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: var(--color-on-surface);
+            margin-top: 0.5rem;
+        }
+        .strategy-card .description {
+            font-size: 0.75rem;
+            color: var(--color-on-surface-variant);
+            margin-top: 0.25rem;
+        }
+        .strategy-card .metric {
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .strategy-card .metric .material-symbols-outlined {
+            font-size: 0.75rem;
+        }
+        .strategy-card .glow-effect {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(191, 129, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+        }
+        .strategy-card:hover .glow-effect {
+            opacity: 1;
+        }
+
+        /* General section styling */
+        main > section {
+            position: relative;
+            z-index: 1; /* Ensure content is above canvas */
+            margin-bottom: 2.5rem; /* space-y-10 in Stitch for main sections */
+        }
+        main > section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .section-header .title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-header .title-group .icon {
+            color: var(--color-primary);
+            font-size: 0.875rem; /* sm */
+        }
+        .section-header .title-group h3 {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: var(--color-on-surface);
+            text-transform: uppercase;
+            letter-spacing: 0.025em; /* tracking-wide */
+        }
+        .section-header .action-button {
+            font-size: 0.625rem; /* 10px */
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: color 0.2s ease-in-out;
+        }
+        .section-header .action-button:hover {
+            color: var(--color-primary);
+            text-decoration: underline;
+        }
+        .section-header .action-button .material-symbols-outlined {
+            font-size: 0.625rem; /* 10px */
+        }
+
+        /* Top AppBar - matching Stitch */
+        .top-app-bar {
+            position: fixed;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 1.5rem; /* px-6 */
+            height: 4rem; /* h-16 */
+            background: var(--color-surface); /* bg-[#0B0E14] */
+            background: linear-gradient(to bottom, var(--color-surface-container-low) 0%, transparent 100%); /* from-[#10131A] to-transparent */
+        }
+        .top-app-bar .left-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem; /* gap-4 */
+        }
+        .top-app-bar .left-group .back-icon {
+            color: var(--color-primary);
+            cursor: pointer;
+            padding: 0.5rem; /* p-2 */
+            border-radius: 9999px; /* rounded-full */
+            transition: background-color 0.2s ease-in-out;
+        }
+        .top-app-bar .left-group .back-icon:hover {
+            background-color: var(--color-surface-container-high); /* hover:bg-[#1C2028] */
+        }
+        .top-app-bar .left-group h1 {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+            font-size: 1.125rem; /* lg */
+            letter-spacing: 0.025em; /* tracking-wide */
+            color: var(--color-on-surface);
+        }
+        .top-app-bar .right-group .settings-icon {
+            color: var(--color-on-surface-variant);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 9999px;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .top-app-bar .right-group .settings-icon:hover {
+            background-color: var(--color-surface-container-high);
+        }
+
+        /* Main content padding */
+        main {
+            padding-top: 6rem; /* pt-24 (16*1.5) */
+            padding-bottom: 8rem; /* pb-32 (16*2) */
+            padding-left: 1.5rem; /* px-6 */
+            padding-right: 1.5rem; /* px-6 */
+            max-width: 42rem; /* max-w-2xl */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Specific styles for the "Add New Entry" button */
+        .add-entry-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background-color: var(--color-primary);
+            color: var(--color-on-primary-fixed); /* Assuming a dark text on primary */
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 241, 254, 0.3); /* primary-fixed shadow */
+        }
+        .add-entry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 241, 254, 0.4);
+        }
+        .add-entry-button .material-symbols-outlined {
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="scroll-progress"></div>
+    <nav id="main-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" data-page="index">
+                <span class="logo-text">Galactic Horizon</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" data-page="index">Dashboard</a>
+                <a href="backtesting.html" data-page="backtesting">Backtesting Analysis</a>
+                <a href="journal.html" data-page="journal" class="active">Trading Journal</a>
+                <a href="ai.html" data-page="ai">AI Section</a>
+                <a href="settings.html" data-page="settings">Settings</a>
+            </div>
+            <button class="nav-hamburger" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Top AppBar - Replicating Stitch header -->
+    <header class="top-app-bar">
+        <div class="left-group">
+            <span class="material-symbols-outlined back-icon" data-icon="arrow_back">arrow_back</span>
+            <h1>Trading Journal</h1>
+        </div>
+        <div class="right-group">
+            <span class="material-symbols-outlined settings-icon" data-icon="settings">settings</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Journal Identity Section -->
+        <section id="journal-identity">
+            <div class="section-header">
+                <label class="font-headline font-bold text-[10px] text-on-surface-variant uppercase tracking-widest">Journal Identity</label>
+                <span class="text-[10px] text-primary/60 font-mono">v1.2.0-beta</span>
+            </div>
+            <div class="relative group">
+                <input class="input-underline-animated" placeholder="Galactic Trades Log" type="text" value="Galactic Trades Log"/>
+                <div class="underline-indicator"></div>
+            </div>
+        </section>
+
+        <!-- Journal Overview Metrics -->
+        <section id="journal-overview">
+            <div class="section-header">
+                <div class="title-group">
+                    <span class="material-symbols-outlined icon" data-icon="insights">insights</span>
+                    <h3>Performance Summary</h3>
+                </div>
+                <button class="action-button">
+                    View Full Report <span class="material-symbols-outlined" data-icon="open_in_new">open_in_new</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="stat-card">
+                    <span class="label">Net P/L</span>
+                    <span class="value text-primary">+$12,450</span>
+                    <span class="change positive">
+                        <span class="material-symbols-outlined" style="font-size: 12px;">arrow_upward</span>
+                        +12.45%
+                    </span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Win Rate</span>
+                    <span class="value">68.2%</span>
+                    <span class="change positive">
+                        <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+                        +1.1% (30D)
+                    </span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Total Trades</span>
+                    <span class="value">183</span>
+                    <span class="change neutral">
+                        <span class="material-symbols-outlined" style="font-size: 12px;">data_usage</span>
+                        +15 (7D)
+                    </span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Avg R-Multiple</span>
+                    <span class="value">1.8x</span>
+                    <span class="change positive">
+                        <span class="material-symbols-outlined" style="font-size: 12px;">star</span>
+                        Top 10%
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trade Filters & Date Range -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Trade Filters -->
+            <div class="card-glass p-6 space-y-6">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-sm" data-icon="filter_alt">filter_alt</span>
+                    <h3 class="font-headline font-bold text-sm text-on-surface">Trade Filters</h3>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-[10px] text-on-surface-variant font-medium mb-2 uppercase">Asset Pair</p>
+                        <div class="flex items-center justify-between bg-surface-container p-3 rounded-lg hover:bg-surface-container-high cursor-pointer transition-colors border border-outline-variant/10">
+                            <div class="flex items-center gap-3">
+                                <div class="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center text-primary text-[10px] font-bold">â‚¿</div>
+                                <span class="text-sm font-medium">BTC/USDT</span>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant" data-icon="expand_more">expand_more</span>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-on-surface-variant font-medium mb-2 uppercase">Trade Type</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button class="button-group-option selected">Long</button>
+                            <button class="button-group-option">Short</button>
+                            <button class="button-group-option">Swing</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Date Range -->
+            <div class="card-glass p-6 space-y-6">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-sm" data-icon="calendar_month">calendar_month</span>
+                    <h3 class="font-headline font-bold text-sm text-on-surface">Date Range</h3>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-[10px] text-on-surface-variant font-medium mb-2 uppercase">Start Date</p>
+                        <div class="flex items-center bg-surface-container p-3 rounded-lg border border-outline-variant/10 focus-within:border-primary/40 transition-colors">
+                            <span class="material-symbols-outlined text-on-surface-variant mr-2 text-sm">event</span>
+                            <input class="bg-transparent border-none p-0 text-sm font-bold focus:ring-0 w-full text-on-surface" type="date" value="2023-01-01"/>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-on-surface-variant font-medium mb-2 uppercase">End Date</p>
+                        <div class="flex items-center bg-surface-container p-3 rounded-lg border border-outline-variant/10 focus-within:border-primary/40 transition-colors">
+                            <span class="material-symbols-outlined text-on-surface-variant mr-2 text-sm">event</span>
+                            <input class="bg-transparent border-none p-0 text-sm font-bold focus:ring-0 w-full text-on-surface" type="date" value="2023-12-31"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Trade Log -->
+        <section id="recent-trades">
+            <div class="section-header">
+                <div class="title-group">
+                    <span class="material-symbols-outlined icon" data-icon="list_alt">list_alt</span>
+                    <h3>Recent Trade Log</h3>
+                </div>
+                <button class="action-button">
+                    View All Trades <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="trade-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Asset</th>
+                            <th>Type</th>
+                            <th>P/L ($)</th>
+                            <th>P/L (%)</th>
+                            <th>R-Multiple</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2023-12-28</td>
+                            <td>ETH/USDT</td>
+                            <td>Long</td>
+                            <td>+780</td>
+                            <td>+3.2%</td>
+                            <td>2.1x</td>
+                            <td><span class="status-badge profit">Profit</span></td>
+                        </tr>
+                        <tr>
+                            <td>2023-12-27</td>
+                            <td>XRP/USDT</td>
+                            <td>Short</td>
+                            <td>-120</td>
+                            <td>-0.8%</td>
+                            <td>-0.5x</td>
+                            <td><span class="status-badge loss">Loss</span></td>
+                        </tr>
+                        <tr>
+                            <td>2023-12-26</td>
+                            <td>ADA/USDT</td>
+                            <td>Long</td>
+                            <td>+350</td>
+                            <td>+1.5%</td>
+                            <td>1.2x</td>
+                            <td><span class="status-badge profit">Profit</span></td>
+                        </tr>
+                        <tr>
+                            <td>2023-12-25</td>
+                            <td>BTC/USDT</td>
+                            <td>Swing</td>
+                            <td>+2100</td>
+                            <td>+4.5%</td>
+                            <td>3.5x</td>
+                            <td><span class="status-badge profit">Profit</span></td>
+                        </tr>
+                        <tr>
+                            <td>2023-12-24</td>
+                            <td>SOL/USDT</td>
+                            <td>Long</td>
+                            <td>-450</td>
+                            <td>-2.1%</td>
+                            <td>-1.0x</td>
+                            <td><span class="status-badge loss">Loss</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Performance Charts -->
+        <section id="performance-charts">
+            <div class="section-header">
+                <div class="title-group">
+                    <span class="material-symbols-outlined icon" data-icon="monitoring">monitoring</span>
+                    <h3>Visual Performance</h3>
+                </div>
+                <button class="action-button">
+                    Customize Charts <span class="material-symbols-outlined" data-icon="tune">tune</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="card-glass p-6 space-y-4">
+                    <h4 class="font-headline font-bold text-sm text-on-surface">Equity Curve</h4>
+                    <div class="chart-placeholder">
+                        <span class="material-symbols-outlined text-on-surface-variant" style="font-size: 2rem;">show_chart</span>
+                        <p>Chart data loading...</p>
+                    </div>
+                </div>
+                <div class="card-glass p-6 space-y-4">
+                    <h4 class="font-headline font-bold text-sm text-on-surface">Drawdown Analysis</h4>
+                    <div class="chart-placeholder">
+                        <span class="material-symbols-outlined text-on-surface-variant" style="font-size: 2rem;">area_chart</span>
+                        <p>Chart data loading...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trade Categories & Insights -->
+        <section id="trade-categories">
+            <div class="section-header">
+                <div class="title-group">
+                    <span class="material-symbols-outlined icon" data-icon="category">category</span>
+                    <h3>Trade Categories</h3>
+                </div>
+                <button class="action-button">
+                    Manage Categories <span class="material-symbols-outlined" data-icon="edit">edit</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="strategy-card selected">
+                    <div class="glow-effect"></div>
+                    <span class="material-symbols-outlined icon" data-icon="trending_up">trending_up</span>
+                    <h4 class="title">Trend Following</h4>
+                    <p class="description">Trades aligned with dominant market direction.</p>
+                    <div class="metric">
+                        <span class="material-symbols-outlined">bar_chart</span>
+                        +25% P/L
+                    </div>
+                </div>
+                <div class="strategy-card">
+                    <div class="glow-effect"></div>
+                    <span class="material-symbols-outlined icon" data-icon="swap_horiz">swap_horiz</span>
+                    <h4 class="title">Range Trading</h4>
+                    <p class="description">Profiting from price oscillations within a channel.</p>
+                    <div class="metric">
+                        <span class="material-symbols-outlined">bar_chart</span>
+                        +8% P/L
+                    </div>
+                </div>
+                <div class="strategy-card">
+                    <div class="glow-effect"></div>
+                    <span class="material-symbols-outlined icon" data-icon="flash_on">flash_on</span>
+                    <h4 class="title">Breakout Plays</h4>
+                    <p class="description">Capturing momentum after key resistance/support breaks.</p>
+                    <div class="metric">
+                        <span class="material-symbols-outlined">bar_chart</span>
+                        +12% P/L
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add New Journal Entry -->
+        <section id="add-entry" class="text-center">
+            <button class="add-entry-button">
+                <span class="material-symbols-outlined">add_circle</span>
+                Add New Journal Entry
+            </button>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <a href="index.html" class="footer-logo">Galactic Horizon</a>
+                <p class="footer-tagline">Navigating the cosmos of markets.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Dashboard</a></li>
+                    <li><a href="backtesting.html">Backtesting Analysis</a></li>
+                    <li><a href="journal.html">Trading Journal</a></li>
+                    <li><a href="ai.html">AI Section</a></li>
+                    <li><a href="settings.html">Settings</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Connect</h4>
+                <div class="social-icons">
+                    <a href="#" aria-label="Twitter">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.37-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.36 3.01 4.71c-.36.62-.56 1.35-.56 2.13 0 1.49.75 2.81 1.91 3.56-.7-.02-1.37-.21-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21-.36.1-.74.15-1.13.15-.28 0-.55-.03-.81-.08.55 1.71 2.13 2.95 4.01 2.98-1.48 1.16-3.35 1.85-5.38 1.85-.35 0-.69-.02-1.03-.06C3.17 20.37 5.34 21 7.5 21c8.51 0 13.16-7.03 13.16-13.16 0-.2-.01-.4-.02-.6.9-.63 1.69-1.42 2.32-2.33z"/></svg>
+                    </a>
+                    <a href="#" aria-label="Discord">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.521 3.567c-.664-.47-1.498-.718-2.38-.718-1.013 0-1.986.32-2.82.96-.834.64-1.46 1.52-1.878 2.58-.418 1.06-.59 2.22-.516 3.39.074 1.17.438 2.28 1.076 3.25.638.97 1.44 1.76 2.39 2.34.95.58 2.01.9 3.12.9.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.08-.46.83-.75 1.77-.85 2.74-.1.97-.02 1.95.25 2.89.27.94.7 1.79 1.28 2.54.58.75 1.29 1.39 2.1 1.89.81.5 1.7.8 2.64.8.882 0 1.716-.248 2.38-.718.664-.47 1.16-1.09 1.498-1.87.338-.78.486-1.66.44-2.55-.046-.89-.28-1.73-.698-2.52-.418-.79-.99-1.49-1.716-2.07-.726-.58-1.57-.99-2.49-1.21-.92-.22-1.87-.25-2.79-.09-.92.16-1.79.52-2.54 1.06-.75.54-1.37 1.25-1.83 2.
